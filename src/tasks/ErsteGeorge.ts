@@ -152,11 +152,14 @@ export default class extends TaskBaseCheerio {
       ? [sender, receiver]
       : [receiver, sender];
 
-    const references = [
+    const reference = [
+      item.receiverReference,
       item.paymentReference,
       item.senderReference,
-      item.subtitle,
-    ].filter((t) => t && t !== "");
+    ]
+      .filter((t) => t && t !== "")
+      .join(" ")
+      .trim();
 
     return {
       transactionId: item.id,
@@ -170,7 +173,7 @@ export default class extends TaskBaseCheerio {
       creditorAccount: creditor.account,
       creditorId: item.creditorId,
       mandateId: item.mandateId,
-      remittanceInformationUnstructured: references[0],
+      remittanceInformationUnstructured: reference,
       _: item,
     };
   }
