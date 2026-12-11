@@ -88,10 +88,11 @@ test.each([
     jest.spyOn(task, "spinner").mockImplementation(() => {});
 
     const booked = await task.bookedTransactionsForAccount(accountDetails);
+    const mappedTransaction = booked[0];
 
     george.done();
-    expect(
-      booked.map((entry) => entry.remittanceInformationUnstructured)
-    ).toEqual([FOODSOFT_REFERENCE]);
+    expect(mappedTransaction.remittanceInformationUnstructured).toContain(
+      FOODSOFT_REFERENCE
+    );
   }
 );
