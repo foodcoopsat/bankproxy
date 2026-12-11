@@ -160,6 +160,7 @@ export default class extends TaskBaseCheerio {
       : [receiver, sender];
 
     const references = [
+      item.receiverReference,
       item.paymentReference,
       item.senderReference,
       item.subtitle,
