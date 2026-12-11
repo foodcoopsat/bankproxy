@@ -21,12 +21,19 @@ function toAmount({ value, precision, currency }) {
   };
 }
 
-function toDate(timestamp: number) {
-  const dt = new Date(timestamp);
-  const year = String(dt.getFullYear()).padStart(4, "0");
-  const month = String(dt.getMonth() + 1).padStart(2, "0");
-  const date = String(dt.getDate()).padStart(2, "0");
-  return `${year}-${month}-${date}`;
+const viennaDate = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Vienna",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+export function toDate(timestamp: number) {
+  const { year, month, day } = Object.fromEntries(
+    viennaDate.formatToParts(timestamp).map(({ type, value }) => [type, value])
+  );
+
+  return `${year}-${month}-${day}`;
 }
 
 export default class extends TaskBaseCheerio {
@@ -158,11 +165,22 @@ export default class extends TaskBaseCheerio {
       item.subtitle,
     ].filter((t) => t && t !== "");
 
+    const valueDate =
+      item.valuationDate == null ? undefined : toDate(item.valuationDate);
+    const bookingDate =
+      item.bookingDate == null ? undefined : toDate(item.bookingDate);
+
+    if (!bookingDate) {
+      console.error(
+        `ERSTE George transaction ${item.id} is missing bookingDate`
+      );
+    }
+
     return {
       transactionId: item.id,
       entryReference: item.id,
-      valueDate: toDate(item.valuationDate),
-      bookingDate: toDate(item.bookingDate),
+      valueDate: valueDate,
+      bookingDate: bookingDate,
       transactionAmount: toAmount(item.amount),
       debtorName: debtor.name,
       debtorAccount: debtor.account,
